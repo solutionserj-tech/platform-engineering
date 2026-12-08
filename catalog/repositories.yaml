@@ -1,0 +1,42 @@
+# Entidad Repository - Plan seccion 4 y 8
+#
+# NOMBRE LOGICO vs FISICO (Estandar de nomenclatura seccion 2):
+#   'name' aqui es el identificador logico <system>-<component>.
+#   El nombre fisico lo genera el stack como <org_prefix>-<name>,
+#   p. ej. 'ecommerce-web' -> 'srj-ecommerce-web'.
+#   Usa 'name_override' solo con una excepcion aprobada y documentada.
+#
+# Todo repositorio debe tener owner_team y product_id (Plan 2, principio 4).
+repositories:
+  - name: ecommerce-web
+    product_id: ecommerce
+    component_id: web
+    owner_team: ecommerce-dev
+    description: "Storefront web del producto E-commerce."
+    visibility: private
+    criticality: tier-1
+    data_classification: internal
+    lifecycle: active
+    topics: ["ecommerce", "web", "frontend"]
+
+  - name: ecommerce-api
+    product_id: ecommerce
+    component_id: api
+    owner_team: ecommerce-dev
+    description: "API de comercio del producto E-commerce."
+    visibility: private
+    criticality: tier-1
+    data_classification: confidential
+    lifecycle: active
+    topics: ["ecommerce", "api", "backend"]
+
+  - name: ecommerce-mobile
+    product_id: ecommerce
+    component_id: mobile
+    owner_team: ecommerce-dev
+    description: "Aplicacion movil del producto E-commerce."
+    visibility: private
+    criticality: tier-2
+    data_classification: internal
+    lifecycle: active
+    topics: ["ecommerce", "mobile"]

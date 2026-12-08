@@ -1,0 +1,14 @@
+# Ownership del repositorio de plataforma.
+# Sustituye los equipos cuando ST-002 confirme la organizacion piloto.
+
+# Por defecto, Platform Engineering revisa cualquier cambio.
+*                       @solutionserj-tech/platform-engineering
+
+# El catalogo define ownership y accesos: revision reforzada.
+/catalog/               @solutionserj-tech/platform-engineering
+/schemas/               @solutionserj-tech/platform-engineering
+
+# Cambios que afectan la postura de seguridad.
+/modules/ruleset/       @solutionserj-tech/platform-engineering
+/.github/workflows/     @solutionserj-tech/platform-engineering
+/environments/          @solutionserj-tech/platform-engineering

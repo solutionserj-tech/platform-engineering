@@ -1,0 +1,45 @@
+# Entidad AccessBinding - Plan seccion 4 y 6
+#
+# Permisos GitHub validos: pull (Read), triage, push (Write), maintain, admin.
+# Regla: acceso por equipos, nunca grants individuales como patron habitual.
+# Toda excepcion necesita justification y expiry (Plan 9.4).
+access_bindings:
+  - team_id: ecommerce-dev
+    repository: ecommerce-web
+    permission: push
+    justification: "Equipo propietario del componente web."
+
+  - team_id: ecommerce-dev
+    repository: ecommerce-api
+    permission: push
+    justification: "Equipo propietario del componente API."
+
+  - team_id: ecommerce-dev
+    repository: ecommerce-mobile
+    permission: push
+    justification: "Equipo propietario del componente movil."
+
+  - team_id: qa-automation
+    repository: ecommerce-web
+    permission: triage
+    justification: "QA valida sin escribir en el codigo de producto."
+
+  - team_id: qa-automation
+    repository: ecommerce-api
+    permission: triage
+    justification: "QA valida sin escribir en el codigo de producto."
+
+  - team_id: platform
+    repository: ecommerce-web
+    permission: maintain
+    justification: "Platform Engineering opera baseline y rulesets."
+
+  - team_id: platform
+    repository: ecommerce-api
+    permission: maintain
+    justification: "Platform Engineering opera baseline y rulesets."
+
+  - team_id: platform
+    repository: ecommerce-mobile
+    permission: maintain
+    justification: "Platform Engineering opera baseline y rulesets."

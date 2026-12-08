@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solutionserj-tech/platform-engineering/schemas/catalog.schema.json",
+  "title": "Catalogo de ownership - MVP Platform Engineering",
+  "description": "Esquema de las entidades del catalogo (Plan seccion 4). Sirve de ayuda al editor; la validacion normativa la ejecuta scripts/validate_catalog.py.",
+  "type": "object",
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Minusculas ASCII separadas por guion medio (estandar de nomenclatura seccion 3)."
+    },
+    "lifecycle": { "enum": ["active", "deprecated", "retired", "planned"] },
+    "criticality": { "enum": ["tier-1", "tier-2", "tier-3"] },
+    "dataClassification": { "enum": ["public", "internal", "confidential", "restricted"] },
+    "permission": { "enum": ["pull", "triage", "push", "maintain", "admin"] },
+    "department": {
+      "type": "object",
+      "required": ["id", "name", "owner"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "minLength": 1 },
+        "cost_center": { "type": "string" },
+        "status": { "$ref": "#/$defs/lifecycle" }
+      }
+    },
+    "team": {
+      "type": "object",
+      "required": ["id", "name", "slug", "department_id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "minLength": 1 },
+        "slug": { "$ref": "#/$defs/slug" },
+        "department_id": { "$ref": "#/$defs/slug" },
+        "description": { "type": "string" },
+        "privacy": { "enum": ["secret", "closed"] },
+        "maintainers": { "type": "array", "items": { "type": "string" } },
+        "members": { "type": "array", "items": { "type": "string" } },
+        "status": { "$ref": "#/$defs/lifecycle" }
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": ["id", "name", "component_type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "minLength": 1 },
+        "component_type": {
+          "enum": ["web", "backend", "mobile", "data", "infrastructure", "automation", "shared"]
+        }
+      }
+    },
+    "product": {
+      "type": "object",
+      "required": ["id", "name", "department_id", "product_owner", "lifecycle", "criticality"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "minLength": 1 },
+        "department_id": { "$ref": "#/$defs/slug" },
+        "product_owner": { "type": "string", "minLength": 1 },
+        "lifecycle": { "$ref": "#/$defs/lifecycle" },
+        "criticality": { "$ref": "#/$defs/criticality" },
+        "components": { "type": "array", "items": { "$ref": "#/$defs/component" } }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "required": ["name", "product_id", "owner_team", "description", "criticality", "lifecycle"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/slug" },
+        "name_override": {
+          "$ref": "#/$defs/slug",
+          "description": "Solo con excepcion aprobada: evita el adaptador de naming."
+        },
+        "product_id": { "$ref": "#/$defs/slug" },
+        "component_id": { "$ref": "#/$defs/slug" },
+        "owner_team": { "$ref": "#/$defs/slug" },
+        "description": { "type": "string", "minLength": 1 },
+        "visibility": { "enum": ["private", "internal", "public"] },
+        "criticality": { "$ref": "#/$defs/criticality" },
+        "data_classification": { "$ref": "#/$defs/dataClassification" },
+        "lifecycle": { "$ref": "#/$defs/lifecycle" },
+        "topics": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,49}$" }
+        }
+      }
+    },
+    "accessBinding": {
+      "type": "object",
+      "required": ["team_id", "repository", "permission", "justification"],
+      "additionalProperties": false,
+      "properties": {
+        "team_id": { "$ref": "#/$defs/slug" },
+        "repository": { "$ref": "#/$defs/slug" },
+        "permission": { "$ref": "#/$defs/permission" },
+        "justification": { "type": "string", "minLength": 1 },
+        "expiry": { "type": "string", "format": "date" }
+      }
+    }
+  },
+  "properties": {
+    "departments": { "type": "array", "items": { "$ref": "#/$defs/department" } },
+    "teams": { "type": "array", "items": { "$ref": "#/$defs/team" } },
+    "products": { "type": "array", "items": { "$ref": "#/$defs/product" } },
+    "repositories": { "type": "array", "items": { "$ref": "#/$defs/repository" } },
+    "access_bindings": { "type": "array", "items": { "$ref": "#/$defs/accessBinding" } }
+  },
+  "additionalProperties": false
+}
