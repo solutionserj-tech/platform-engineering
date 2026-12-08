@@ -1,0 +1,18 @@
+# Copia a terraform.tfvars (ignorado por git) o inyecta por TF_VAR_* en CI.
+# NUNCA pongas tokens ni secretos aqui (Plan seccion 10).
+
+github_organization = "solutionserj-tech"
+
+# Codigo ORG del estandar de nomenclatura. PENDIENTE de aprobacion.
+org_prefix = "srj"
+
+environment = "pilot"
+
+# Activar solo cuando ST-003 confirme licencia de Advanced Security.
+advanced_security_enabled = false
+
+# Checks obligatorios antes del merge, una vez exista CI en los repos piloto.
+required_status_checks = []
+
+# Dejar en false si SCIM gobierna la pertenencia a equipos.
+manage_team_membership = false
