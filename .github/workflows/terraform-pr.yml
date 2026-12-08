@@ -1,0 +1,169 @@
+# Workflow de Pull Request - Plan seccion 9.1 y 11 (fase 4), entregable D07
+# Base tecnica Terraform seccion 10: fmt, init, validate, lint, scan, test, plan.
+#
+# PENDIENTE ST-052: fijar las actions de terceros a SHA. Aqui van por tag para
+# no inventar digests; sustituir por <owner>/<action>@<sha> antes del go-live.
+
+name: ci-platform-engineering-validate
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Permisos minimos del GITHUB_TOKEN (Plan seccion 10).
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write          # necesario para OIDC hacia el backend remoto
+
+env:
+  TF_VERSION: "1.13.0"
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+jobs:
+  catalog:
+    name: Validar catalogo declarativo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install --quiet pyyaml
+
+      - name: Validar esquema, naming e integridad referencial
+        run: python scripts/validate_catalog.py --catalog catalog
+
+  terraform:
+    name: Validaciones estaticas de Terraform
+    runs-on: ubuntu-latest
+    needs: catalog
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff
+
+      - name: terraform init sin backend
+        run: terraform -chdir=environments/pilot init -backend=false
+
+      - name: terraform validate
+        run: terraform -chdir=environments/pilot validate -no-color
+
+      - name: Validar modulos de forma aislada
+        run: |
+          for m in modules/*/; do
+            echo "::group::$m"
+            terraform -chdir="$m" init -backend=false
+            terraform -chdir="$m" validate -no-color
+            echo "::endgroup::"
+          done
+
+      - name: terraform test
+        run: |
+          for m in modules/*/; do
+            if compgen -G "$m/tests/*.tftest.hcl" > /dev/null; then
+              echo "::group::test $m"
+              terraform -chdir="$m" test
+              echo "::endgroup::"
+            fi
+          done
+
+  lint:
+    name: tflint
+    runs-on: ubuntu-latest
+    needs: catalog
+    steps:
+      - uses: actions/checkout@v4
+      - uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: latest
+      - run: tflint --init
+      - run: tflint --recursive --format compact
+
+  security:
+    name: Escaneo de seguridad
+    runs-on: ubuntu-latest
+    needs: catalog
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkov
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: .
+          framework: terraform
+          quiet: true
+          soft_fail: false
+
+  plan:
+    name: Terraform plan
+    runs-on: ubuntu-latest
+    needs: [terraform, lint, security]
+    # El plan necesita credenciales reales y acceso al state: se ejecuta en un
+    # entorno de solo lectura, distinto del entorno protegido del apply.
+    environment: pilot-plan
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Credenciales federadas del backend remoto
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.TF_STATE_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: terraform init con backend
+        run: |
+          terraform -chdir=environments/pilot init \
+            -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}" \
+            -backend-config="key=platform-engineering/pilot/terraform.tfstate" \
+            -backend-config="region=${{ vars.AWS_REGION }}" \
+            -backend-config="encrypt=true" \
+            -backend-config="dynamodb_table=${{ secrets.TF_LOCK_TABLE }}"
+
+      - name: terraform plan
+        id: plan
+        env:
+          GITHUB_APP_ID: ${{ secrets.TF_GITHUB_APP_ID }}
+          GITHUB_APP_INSTALLATION_ID: ${{ secrets.TF_GITHUB_APP_INSTALLATION_ID }}
+          GITHUB_APP_PEM_FILE: ${{ secrets.TF_GITHUB_APP_PEM }}
+          TF_VAR_github_organization: ${{ vars.PILOT_GITHUB_ORG }}
+        run: |
+          terraform -chdir=environments/pilot plan \
+            -no-color -lock-timeout=5m -out=tfplan.binary
+          terraform -chdir=environments/pilot show -no-color tfplan.binary > plan.txt
+
+      - name: Detectar cambios sensibles de permisos
+        id: sensitive
+        run: |
+          if grep -Eq 'github_team_repository|github_repository_ruleset|visibility' environments/pilot/plan.txt; then
+            echo "El plan toca permisos, rulesets o visibilidad: requiere revision reforzada (Plan 9.2)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Publicar resumen del plan
+        run: |
+          {
+            echo "## Terraform plan - entorno piloto"
+            echo '```'
+            head -c 60000 environments/pilot/plan.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar el plan como artefacto protegido
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan-${{ github.event.pull_request.number }}
+          path: environments/pilot/tfplan.binary
+          retention-days: 5
