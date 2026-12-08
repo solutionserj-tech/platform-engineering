@@ -1,0 +1,30 @@
+# Entidad Product y Component - Plan seccion 4
+# Un producto NO equivale a una organizacion ni a un repositorio.
+products:
+  - id: ecommerce
+    name: E-commerce Platform
+    department_id: ti
+    product_owner: ecommerce-product-owner
+    lifecycle: active
+    criticality: tier-1
+    components:
+      - id: web
+        name: Storefront web
+        component_type: web
+      - id: api
+        name: Commerce API
+        component_type: backend
+      - id: mobile
+        name: Mobile app
+        component_type: mobile
+
+  - id: platform
+    name: Internal Platform
+    department_id: ti
+    product_owner: platform-product-owner
+    lifecycle: active
+    criticality: tier-2
+    components:
+      - id: infrastructure
+        name: Plano de control GitHub
+        component_type: infrastructure

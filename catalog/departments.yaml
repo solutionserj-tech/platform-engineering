@@ -1,0 +1,21 @@
+# Entidad Department - Plan seccion 4
+# Los departamentos son metadato de catalogo. NO se crea una organizacion
+# GitHub por departamento (Plan seccion 2, principio de diseno 1).
+departments:
+  - id: ti
+    name: Technology
+    owner: technology-director
+    cost_center: cc-001
+    status: active
+
+  - id: finanzas
+    name: Finance
+    owner: finance-director
+    cost_center: cc-002
+    status: planned      # fuera del MVP; entra en la expansion (Plan 18)
+
+  - id: operaciones
+    name: Operations
+    owner: operations-director
+    cost_center: cc-003
+    status: planned

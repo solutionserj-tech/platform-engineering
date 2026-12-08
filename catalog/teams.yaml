@@ -1,0 +1,29 @@
+# Entidad Team - Plan seccion 4 y 5.3
+# Un GitHub Team representa un grupo estable de acceso, no el organigrama.
+teams:
+  - id: platform
+    name: Platform Engineering
+    slug: platform-engineering
+    department_id: ti
+    description: "Opera la plataforma IaC, los modulos y los estandares."
+    privacy: closed
+    maintainers: []        # se rellena desde el IdP/SCIM (ST-011)
+    status: active
+
+  - id: ecommerce-dev
+    name: E-commerce Development
+    slug: ecommerce-dev
+    department_id: ti
+    description: "Desarrollo del producto E-commerce."
+    privacy: closed
+    maintainers: []
+    status: active
+
+  - id: qa-automation
+    name: QA and Automation
+    slug: qa-automation
+    department_id: ti
+    description: "Pruebas y automatizacion transversal."
+    privacy: closed
+    maintainers: []
+    status: active
