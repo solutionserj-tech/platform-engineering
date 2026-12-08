@@ -1,0 +1,40 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Variables: pueden contener valores especificos del entorno
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# El lock file SI se versiona (base tecnica Terraform seccion 14)
+!.terraform.lock.hcl
+
+# Credenciales
+*.pem
+*.key
+.env
+.env.*
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Python de utilidades
+__pycache__/
+*.pyc
+.venv/
+
+# Configuracion local de Claude Code: rutas absolutas de la maquina
+.claude/settings.local.json
