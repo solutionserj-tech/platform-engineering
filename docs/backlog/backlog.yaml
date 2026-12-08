@@ -1,0 +1,799 @@
+# Backlog MVP Platform Engineering - GitHub Enterprise Cloud + Terraform
+# Fuente: Plan_MVP_Platform_Engineering_GitHub_Enterprise.pdf v1.0 (3 dic 2026)
+# Metodo: Base_Funcional_Senior_Product_Engineering_Jira_Backlog.pdf (Fase 2 y 4)
+# Estado: CREADO EN JIRA el 2026-12-06 en el proyecto SPE (ss-platform-engineering).
+#         Cada item lleva su clave real en el campo 'jira'.
+#
+# Trazabilidad: cada item referencia la seccion del plan (src) y el entregable (deliverable).
+# Estimacion: story points Fibonacci. NO convertir a horas: no hay velocidad historica.
+
+meta:
+  project_name: "MVP Platform Engineering - GitHub Enterprise Cloud + Terraform"
+  jira_project_key: "SPE"              # ss-platform-engineering
+  jira_site: "https://uni-team-o65it7c7.atlassian.net"
+  methodology: "Scrum"
+  estimation_unit: "story_points"
+  sprint_length_weeks: 2
+  sprints: 4
+  total_duration_weeks: 8
+  language: "es"
+  confidence: "media - estimaciones sin velocidad historica del equipo"
+
+sprints:
+  - id: S1
+    name: "S1 - Decisiones y fundaciones"
+    goal: "Cerrar gates A y C: modelo de identidad decidido y fundaciones IaC verificadas."
+    weeks: "1-2"
+  - id: S2
+    name: "S2 - Catalogo y modulos Terraform"
+    goal: "Gate B y D: catalogo aprobado y modulos que producen un plan reproducible."
+    weeks: "3-4"
+  - id: S3
+    name: "S3 - CI/CD y baseline de seguridad"
+    goal: "Pipeline protegido y baseline de repositorios probado."
+    weeks: "5-6"
+  - id: S4
+    name: "S4 - Piloto, operacion y handover"
+    goal: "Gates E y F: piloto aceptado por TI y runbooks entregados."
+    weeks: "7-8"
+
+epics:
+
+  - id: EP-01
+    jira: SPE-1
+    summary: "Gobierno: decisiones de plataforma y alcance del MVP"
+    src: "Plan 3, 11 fase 0, 15"
+    priority: P0
+    problem: >-
+      Cada area crea repositorios y equipos de forma autonoma. Sin decisiones de
+      gobierno cerradas, cualquier diseno de IaC puede quedar invalidado.
+    business_goal: "Reducir administracion manual y recuperar control corporativo sobre el plano GitHub."
+    in_scope: "Sponsor, alcance, licencias, organizacion piloto, criterios de criticidad y visibilidad."
+    out_of_scope: "Compra del Enterprise, migracion masiva, rediseno de IAM corporativo."
+    actors: ["Sponsor", "TI", "Seguridad", "IAM", "Platform Engineering"]
+    done_when: "Gate A y las 9 decisiones de negocio de la seccion 15 estan registradas y aprobadas."
+    risks: ["Decisiones bloqueadas retrasan todas las fases siguientes"]
+
+  - id: EP-02
+    jira: SPE-2
+    summary: "Identidad: modelo Enterprise (EMU vs cuentas personales) e IdP"
+    src: "Plan 5.1, 11 fase 0 y 2, 13"
+    priority: P0
+    problem: "La eleccion EMU vs cuentas personales es de alto impacto y dificil de revertir."
+    business_goal: "Onboarding y offboarding gobernados desde el IdP corporativo."
+    in_scope: "Decision del tipo de Enterprise, IdP fuente de verdad, SSO/SCIM piloto."
+    out_of_scope: "Despliegue de SCIM a toda la empresa."
+    actors: ["IAM", "Seguridad", "GitHub Admin"]
+    done_when: "Modelo confirmado, login y ciclo de acceso probados en el piloto."
+    risks: ["IdP no preparado retrasa onboarding", "Cambiar de modelo despues no es sencillo"]
+
+  - id: EP-03
+    jira: SPE-3
+    summary: "Catalogo declarativo de ownership y nomenclatura corporativa"
+    src: "Plan 4, 8; Estandar de nomenclatura 2-5"
+    priority: P0
+    problem: "No existe fuente de verdad de departamentos, equipos, productos y repositorios."
+    business_goal: "Visibilidad y ownership explicito de cada repositorio."
+    in_scope: "Entidades del catalogo, schema validable, reglas de naming, IDs logicos."
+    out_of_scope: "Integracion con ITSM o HR."
+    actors: ["Platform Engineering", "Team Leads", "Architecture Board"]
+    done_when: "Catalogo valida contra schema y soporta relaciones muchos-a-muchos sin cantidades fijas."
+    risks: ["Modelar el organigrama en vez del modelo de acceso"]
+
+  - id: EP-04
+    jira: SPE-4
+    summary: "Fundaciones IaC: provider, remote state y credenciales de automatizacion"
+    src: "Plan 7, 11 fase 2; Base tecnica Terraform 9"
+    priority: P0
+    problem: "Sin state protegido ni identidad de automatizacion no se puede operar IaC con seguridad."
+    business_goal: "Cambios auditables y reproducibles sobre el plano de control GitHub."
+    in_scope: "Provider versionado, backend remoto cifrado, GitHub App de automatizacion, lock file."
+    out_of_scope: "Infraestructura cloud de las aplicaciones."
+    actors: ["Platform Engineering", "Seguridad"]
+    done_when: "Gate C: plan y refresh se ejecutan con permisos minimos y state protegido."
+    risks: ["Token excesivo compromete la organizacion", "State expuesto o corrupto"]
+
+  - id: EP-05
+    jira: SPE-5
+    summary: "Modulos Terraform reutilizables para el plano GitHub"
+    src: "Plan 8, 11 fase 3, 12 D03-D05; Base tecnica Terraform 1-4"
+    priority: P0
+    problem: "Sin modulos, cada alta se resuelve con configuracion manual irrepetible."
+    business_goal: "Aprovisionar equipos y repositorios con un proceso estandar."
+    in_scope: "Modulos team, repository, team-repository-access y ruleset con contratos documentados."
+    out_of_scope: "Modulos para recursos no cubiertos por el provider."
+    actors: ["Platform Engineering"]
+    done_when: "Gate D: plan del piloto reproducible y sin cambios inesperados; apply idempotente."
+    risks: ["Provider no cubre un recurso", "Modulos monoliticos o con decenas de flags"]
+
+  - id: EP-06
+    jira: SPE-6
+    summary: "CI/CD de IaC con validaciones y apply aprobado"
+    src: "Plan 9.1, 11 fase 4, 12 D07; Base tecnica Terraform 10"
+    priority: P0
+    problem: "Un apply sin revision humana elimina la trazabilidad y el control de cambios."
+    business_goal: "Conservar solicitud, aprobacion, plan y resultado de cada cambio."
+    in_scope: "Workflow de PR (fmt, validate, lint, scan, plan) y workflow de apply con aprobacion."
+    out_of_scope: "Portal de autoservicio."
+    actors: ["Platform Engineering", "Seguridad"]
+    done_when: "El PR publica el plan y el apply no ocurre sin aprobacion de entorno protegido."
+    risks: ["Reutilizar un plan obsoleto"]
+
+  - id: EP-07
+    jira: SPE-7
+    summary: "Baseline de seguridad y gobierno de repositorios"
+    src: "Plan 10, 11 fase 6, 12 D06"
+    priority: P0
+    problem: "Repositorios con configuracion dispar y permisos acumulados."
+    business_goal: "Aplicar minimo privilegio y controles comunes de forma verificable."
+    in_scope: "Visibilidad privada, PR obligatorio, revision, CODEOWNERS, bloqueo de force push, alertas."
+    out_of_scope: "Despliegue integral de Advanced Security en toda la empresa."
+    actors: ["Seguridad", "Platform Engineering"]
+    done_when: "Ramas protegidas y pruebas de permisos aprobadas sobre los repos piloto."
+    risks: ["Licencias de Advanced Security insuficientes", "Destroy accidental"]
+
+  - id: EP-08
+    jira: SPE-8
+    summary: "Piloto de TI: producto real con dos equipos y tres repositorios"
+    src: "Plan 1, 3, 11 fase 5, 12 D10, 17"
+    priority: P0
+    problem: "El patron no esta validado de extremo a extremo con un caso real."
+    business_goal: "Demostrar un patron repetible antes de escalar."
+    in_scope: "Un producto de TI, minimo dos equipos y tres repositorios operando con el patron."
+    out_of_scope: "Incorporacion de Finanzas, Operaciones y RR.HH."
+    actors: ["TI", "Product Owner", "Tech Lead", "QA"]
+    done_when: "Gate E: pruebas obligatorias de la seccion 12 superadas y aceptacion de TI firmada."
+    risks: ["Drift manual durante el piloto"]
+
+  - id: EP-09
+    jira: SPE-9
+    summary: "Operacion continua, runbooks y handover"
+    src: "Plan 9, 11 fase 6, 12 D09, 16"
+    priority: P1
+    problem: "Sin runbooks la plataforma depende de conocimiento no documentado."
+    business_goal: "Convertir Platform Engineering en un servicio interno operable."
+    in_scope: "Runbooks de alta, cambio, baja y excepcion; reporte de drift; KPIs."
+    out_of_scope: "Integracion ITSM."
+    actors: ["Platform Engineering", "Operacion"]
+    done_when: "Gate F: runbooks, responsables y soporte listos; KPIs con linea base."
+    risks: ["Metas de KPI fijadas sin linea base real"]
+
+  - id: EP-10
+    jira: SPE-10
+    summary: "Escala: plantillas para nuevos departamentos y productos"
+    src: "Plan 13 (epica Escala), 18"
+    priority: P2
+    problem: "Incorporar un departamento nuevo no debe requerir reescribir modulos."
+    business_goal: "Escalar el patron a Finanzas, Operaciones y RR.HH."
+    in_scope: "Plantillas de alta y guia de expansion."
+    out_of_scope: "Ejecucion de la expansion, que depende de la aceptacion del MVP."
+    actors: ["Platform Engineering", "Architecture Board"]
+    done_when: "Alta de un departamento nuevo sin modificar modulos."
+    risks: ["Expandir antes de validar seguridad, costes y operacion"]
+
+stories:
+
+  # ---------------- EP-01 Gobierno ----------------
+  - id: ST-001
+    jira: SPE-11
+    epic: EP-01
+    type: Story
+    sprint: S1
+    priority: P0
+    points: 3
+    summary: "Registrar las decisiones de negocio que condicionan el MVP"
+    as_a: "Sponsor de la plataforma"
+    i_want: "que las nueve decisiones de la seccion 15 queden registradas y aprobadas"
+    so_that: "el diseno tecnico no se construya sobre supuestos no validados"
+    src: "Plan 15"
+    deliverable: D01
+    acceptance_criteria:
+      - "Dado el listado de decisiones de la seccion 15, cuando se cierre la fase 0, entonces cada una tiene respuesta, responsable y fecha."
+      - "Dada una decision sin cerrar, cuando se intente avanzar a la fase 1, entonces queda registrada como bloqueo explicito con impacto."
+    depends_on: []
+    labels: ["gobierno", "gate-a"]
+
+  - id: ST-002
+    jira: SPE-12
+    epic: EP-01
+    type: Story
+    sprint: S1
+    priority: P0
+    points: 2
+    summary: "Confirmar organizacion GitHub piloto y alcance del MVP"
+    as_a: "Platform Engineer"
+    i_want: "una organizacion piloto aprobada y un alcance escrito"
+    so_that: "el trabajo de IaC tenga un destino concreto y acotado"
+    src: "Plan 3, 5.2"
+    deliverable: D01
+    acceptance_criteria:
+      - "Dada la organizacion piloto, cuando se apruebe, entonces consta si es nueva o existente y quien es su Organization Owner."
+      - "Dado el alcance, cuando se publique, entonces lista explicitamente lo incluido y lo excluido de la seccion 3."
+    depends_on: [ST-001]
+    labels: ["gobierno", "gate-a"]
+
+  - id: ST-003
+    jira: SPE-13
+    epic: EP-01
+    type: Task
+    sprint: S1
+    priority: P0
+    points: 2
+    summary: "Verificar licencias GitHub contratadas y capacidades disponibles"
+    src: "Plan 10 (Advanced Security), 15"
+    deliverable: D01
+    acceptance_criteria:
+      - "Dado el contrato, cuando se revise, entonces se documenta que funciones de Advanced Security y rulesets estan disponibles para repos privados."
+      - "Dada una capacidad no licenciada, cuando se detecte, entonces el criterio de aceptacion que dependia de ella se ajusta o se marca fuera de alcance."
+    depends_on: []
+    labels: ["gobierno", "licencias"]
+
+  - id: ST-004
+    jira: SPE-14
+    epic: EP-01
+    type: Story
+    sprint: S1
+    priority: P0
+    points: 3
+    summary: "Aprobar matriz RACI y separacion de funciones"
+    as_a: "Sponsor"
+    i_want: "un unico accountable por actividad"
+    so_that: "las aprobaciones de acceso y seguridad no queden sin dueno"
+    src: "Plan 14"
+    deliverable: D01
+    acceptance_criteria:
+      - "Dada la tabla RACI, cuando se apruebe, entonces cada actividad tiene exactamente un accountable."
+      - "Dado el cambio de acceso, cuando se defina su flujo, entonces el aprobador es distinto de quien ejecuta el apply."
+    depends_on: [ST-002]
+    labels: ["gobierno", "raci"]
+
+  # ---------------- EP-02 Identidad ----------------
+  - id: ST-010
+    jira: SPE-15
+    epic: EP-02
+    type: Story
+    sprint: S1
+    priority: P0
+    points: 5
+    summary: "Decidir modelo de Enterprise: cuentas personales vs EMU"
+    as_a: "Responsable de IAM"
+    i_want: "una decision formal sobre el tipo de Enterprise"
+    so_that: "el diseno de onboarding y colaboracion no deba rehacerse"
+    src: "Plan 5.1, 15"
+    deliverable: D01
+    acceptance_criteria:
+      - "Dada la tabla comparativa de la seccion 5.1, cuando se decida, entonces consta la opcion elegida y su justificacion por criterio."
+      - "Dada la decision, cuando se apruebe, entonces la firman TI, IAM, Seguridad y negocio."
+      - "Dado el modelo elegido, cuando implique residencia GHE.com, entonces se documenta que requiere EMU."
+    depends_on: [ST-001]
+    labels: ["identidad", "gate-a", "decision-irreversible"]
+
+  - id: ST-011
+    jira: SPE-16
+    epic: EP-02
+    type: Story
+    sprint: S1
+    priority: P0
+    points: 5
+    summary: "Configurar identidad y grupos del piloto en el IdP"
+    as_a: "Responsable de IAM"
+    i_want: "los grupos del piloto aprovisionados en el IdP"
+    so_that: "el acceso se conceda y retire desde la fuente de verdad corporativa"
+    src: "Plan 5.1, 13 (epica Identidad)"
+    deliverable: D01
+    acceptance_criteria:
+      - "Dado un usuario del piloto, cuando inicie sesion, entonces accede mediante SSO sin credenciales locales."
+      - "Dado un usuario dado de baja en el IdP, cuando se ejecute el ciclo, entonces pierde acceso a la organizacion piloto."
+    depends_on: [ST-010]
+    labels: ["identidad", "sso"]
+
+  - id: ST-012
+    jira: SPE-17
+    epic: EP-02
+    type: Task
+    sprint: S2
+    priority: P1
+    points: 3
+    summary: "Probar offboarding end-to-end en el piloto"
+    src: "Plan 11 gate E, 12 pruebas obligatorias"
+    deliverable: D10
+    acceptance_criteria:
+      - "Dado un usuario de prueba con acceso a un repositorio piloto, cuando se desactive en el IdP, entonces no puede leer ni escribir en el repositorio."
+      - "Dada la prueba, cuando termine, entonces queda evidencia con fecha, actor y resultado."
+    depends_on: [ST-011]
+    labels: ["identidad", "pruebas"]
+
+  # ---------------- EP-03 Catalogo ----------------
+  - id: ST-020
+    jira: SPE-18
+    epic: EP-03
+    type: Story
+    sprint: S1
+    priority: P0
+    points: 5
+    summary: "Definir el modelo de informacion del catalogo"
+    as_a: "Platform Engineer"
+    i_want: "entidades Department, Team, Role, Product, Component, Repository y AccessBinding"
+    so_that: "la plataforma acepte cantidades variables sin reescribir modulos"
+    src: "Plan 4"
+    deliverable: D02
+    acceptance_criteria:
+      - "Dado el catalogo, cuando se modele, entonces soporta relaciones muchos-a-muchos entre equipos, productos y repositorios."
+      - "Dado un repositorio, cuando se registre, entonces tiene owner_team y product_id obligatorios."
+      - "Dado el catalogo, cuando se revise, entonces no contiene datos personales innecesarios."
+    depends_on: [ST-002]
+    labels: ["catalogo", "gate-b"]
+
+  - id: ST-021
+    jira: SPE-19
+    epic: EP-03
+    type: Task
+    sprint: S2
+    priority: P0
+    points: 5
+    summary: "Implementar schema JSON y validacion automatica del catalogo"
+    src: "Plan 8, 9.1 paso 4"
+    deliverable: D02
+    acceptance_criteria:
+      - "Dado un catalogo con un campo obligatorio ausente, cuando corra la validacion, entonces el PR falla indicando entidad y campo."
+      - "Dado un repositorio que referencia un product_id inexistente, cuando corra la validacion, entonces falla por integridad referencial."
+      - "Dado un nombre que incumple la nomenclatura, cuando corra la validacion, entonces falla citando la regla."
+    depends_on: [ST-020, ST-022]
+    labels: ["catalogo", "validacion"]
+
+  - id: ST-022
+    jira: SPE-20
+    epic: EP-03
+    type: Story
+    sprint: S1
+    priority: P0
+    points: 3
+    summary: "Adoptar el estandar corporativo de nomenclatura e IDs logicos"
+    as_a: "Architecture Board"
+    i_want: "nombres previsibles y un ID logico estable por activo"
+    so_that: "repositorios, pipelines, observabilidad e inventario usen el mismo lenguaje"
+    src: "Estandar de nomenclatura 2, 3, 5, 11"
+    deliverable: D02
+    acceptance_criteria:
+      - "Dado un activo, cuando se registre, entonces tiene logical_id estable y nombre fisico derivado por adaptador."
+      - "Dado un nombre fisico, cuando se genere, entonces es minusculas, ASCII, con guion medio y sin PII ni secretos."
+      - "Dado el valor de entorno, cuando se use, entonces proviene del catalogo controlado dev/test/qa/stg/prod."
+    depends_on: [ST-020]
+    labels: ["catalogo", "nomenclatura", "gate-b"]
+
+  - id: ST-023
+    jira: SPE-21
+    epic: EP-03
+    type: Task
+    sprint: S2
+    priority: P0
+    points: 3
+    summary: "Poblar el catalogo con el producto piloto de TI"
+    src: "Plan 8 ejemplo, 17"
+    deliverable: D02
+    acceptance_criteria:
+      - "Dado el producto piloto, cuando se registre, entonces incluye product_owner, criticidad y lifecycle."
+      - "Dados los tres repositorios piloto, cuando se registren, entonces cada uno tiene owner_team y componente asociado."
+    depends_on: [ST-021]
+    labels: ["catalogo", "piloto"]
+
+  # ---------------- EP-04 Fundaciones IaC ----------------
+  - id: ST-030
+    jira: SPE-22
+    epic: EP-04
+    type: Task
+    sprint: S1
+    priority: P0
+    points: 3
+    summary: "Fijar Terraform y provider integrations/github con lock file"
+    src: "Plan 7, 18; Base tecnica Terraform 9, 14"
+    deliverable: D01
+    acceptance_criteria:
+      - "Dado versions.tf, cuando se revise, entonces required_version y la version del provider estan acotadas."
+      - "Dado el repositorio, cuando se clone, entonces .terraform.lock.hcl esta versionado."
+      - "Dado un recurso de la UI, cuando no exista en la version del provider, entonces queda documentado como brecha."
+    depends_on: [ST-002]
+    labels: ["iac", "fundaciones"]
+
+  - id: ST-031
+    jira: SPE-23
+    epic: EP-04
+    type: Story
+    sprint: S1
+    priority: P0
+    points: 5
+    summary: "Provisionar backend remoto cifrado para el state del piloto"
+    as_a: "Platform Engineer"
+    i_want: "un backend remoto con cifrado, versionado, locking y acceso restringido"
+    so_that: "el state se trate como dato sensible y sea recuperable"
+    src: "Plan 7 (ambientes y estado), 12 D08; Base tecnica Terraform 9"
+    deliverable: D08
+    acceptance_criteria:
+      - "Dado el backend, cuando se configure, entonces tiene cifrado y versionado habilitados."
+      - "Dados dos applies concurrentes, cuando se ejecuten, entonces el locking impide la corrupcion del state."
+      - "Dado el state, cuando se pruebe la recuperacion, entonces se restaura una version anterior y queda documentado."
+      - "Dado el piloto, cuando se configure, entonces su state esta aislado de otros ambitos."
+    depends_on: [ST-030]
+    labels: ["iac", "state", "gate-c"]
+
+  - id: ST-032
+    jira: SPE-24
+    epic: EP-04
+    type: Story
+    sprint: S1
+    priority: P0
+    points: 5
+    summary: "Crear GitHub App de automatizacion con permisos minimos"
+    as_a: "Responsable de Seguridad"
+    i_want: "una identidad de automatizacion acotada y rotable"
+    so_that: "un token excesivo no comprometa la organizacion"
+    src: "Plan 7 (autenticacion), 15"
+    deliverable: D01
+    acceptance_criteria:
+      - "Dada la identidad de automatizacion, cuando se cree, entonces es una GitHub App con permisos minimos y alcance limitado a la organizacion piloto."
+      - "Dadas sus credenciales, cuando se almacenen, entonces residen en un gestor de secretos y nunca en el repositorio."
+      - "Dado el pipeline, cuando se ejecute, entonces usa credenciales de corta duracion."
+    depends_on: [ST-002]
+    labels: ["iac", "seguridad", "gate-c"]
+
+  # ---------------- EP-05 Modulos ----------------
+  - id: ST-040
+    jira: SPE-25
+    epic: EP-05
+    type: Story
+    sprint: S2
+    priority: P0
+    points: 5
+    summary: "Modulo team: crear equipos y mantenedores"
+    as_a: "Platform Engineer"
+    i_want: "un modulo que cree GitHub Teams desde el catalogo"
+    so_that: "el acceso se gestione por equipos y no por asignaciones individuales"
+    src: "Plan 8 (modulos), 12 D03"
+    deliverable: D03
+    acceptance_criteria:
+      - "Dado un equipo del catalogo, cuando se aplique, entonces existe en GitHub con slug, descripcion y privacidad definidos."
+      - "Dados los mantenedores declarados, cuando se aplique, entonces quedan asignados como maintainer del equipo."
+      - "Dado un segundo apply sin cambios, cuando se ejecute, entonces el plan es vacio."
+    depends_on: [ST-030, ST-020]
+    labels: ["iac", "modulos"]
+
+  - id: ST-041
+    jira: SPE-26
+    epic: EP-05
+    type: Story
+    sprint: S2
+    priority: P0
+    points: 8
+    summary: "Modulo repository: crear repositorios con metadata y defaults seguros"
+    as_a: "Platform Engineer"
+    i_want: "un modulo que cree repositorios con visibilidad, topics y baseline"
+    so_that: "ningun repositorio nazca sin ownership ni controles minimos"
+    src: "Plan 8, 10, 12 D04 y D06"
+    deliverable: D04
+    acceptance_criteria:
+      - "Dado un repositorio del catalogo, cuando se cree, entonces su visibilidad por defecto es privada."
+      - "Dado el repositorio, cuando se cree, entonces lleva topics de producto, criticidad y owner team."
+      - "Dadas las alertas de vulnerabilidad, cuando esten disponibles, entonces quedan habilitadas."
+      - "Dado un repositorio gestionado, cuando se elimine del catalogo, entonces el plan no lo destruye sin aprobacion explicita."
+    depends_on: [ST-040]
+    labels: ["iac", "modulos"]
+
+  - id: ST-042
+    jira: SPE-27
+    epic: EP-05
+    type: Story
+    sprint: S2
+    priority: P0
+    points: 5
+    summary: "Modulo team-repository-access: bindings declarativos de permisos"
+    as_a: "Tech Lead"
+    i_want: "permisos por equipo y repositorio declarados en el catalogo"
+    so_that: "los accesos sean revisables y sin grants dispersos"
+    src: "Plan 6, 12 D05"
+    deliverable: D05
+    acceptance_criteria:
+      - "Dado un binding equipo-repositorio, cuando se aplique, entonces el permiso efectivo coincide con el declarado."
+      - "Dado un binding eliminado del catalogo, cuando se aplique, entonces el acceso se revoca."
+      - "Dado el plan, cuando incluya elevacion de privilegios, entonces el resumen lo destaca para revision reforzada."
+    depends_on: [ST-041]
+    labels: ["iac", "modulos", "rbac"]
+
+  - id: ST-043
+    jira: SPE-28
+    epic: EP-05
+    type: Story
+    sprint: S3
+    priority: P0
+    points: 5
+    summary: "Modulo ruleset: proteccion de rama principal"
+    as_a: "Responsable de Seguridad"
+    i_want: "reglas de rama declaradas como codigo"
+    so_that: "la proteccion sea homogenea y auditable"
+    src: "Plan 8, 10, 12 D06"
+    deliverable: D06
+    acceptance_criteria:
+      - "Dada la rama principal, cuando se aplique el ruleset, entonces exige PR y al menos una revision."
+      - "Dado un force push a la rama protegida, cuando se intente, entonces es rechazado."
+      - "Dado el borrado de la rama protegida, cuando se intente, entonces es rechazado."
+      - "Dado el bypass, cuando se configure, entonces solo lo tienen actores justificados y documentados."
+    depends_on: [ST-041]
+    labels: ["iac", "modulos", "seguridad"]
+
+  - id: ST-044
+    jira: SPE-29
+    epic: EP-05
+    type: Task
+    sprint: S3
+    priority: P1
+    points: 3
+    summary: "Documentar contratos de modulos: README, inputs, outputs y ejemplo"
+    src: "Base tecnica Terraform 4, 14"
+    deliverable: D03
+    acceptance_criteria:
+      - "Dado cada modulo, cuando se publique, entonces tiene README con inputs, outputs, ejemplo y dueno."
+      - "Dadas las variables, cuando se definan, entonces tienen validacion y descripcion."
+    depends_on: [ST-040, ST-041, ST-042, ST-043]
+    labels: ["iac", "documentacion"]
+
+  - id: ST-045
+    jira: SPE-30
+    epic: EP-05
+    type: Task
+    sprint: S3
+    priority: P1
+    points: 5
+    summary: "Pruebas de modulos con terraform test"
+    src: "Base tecnica Terraform 11; Plan 12 pruebas obligatorias"
+    deliverable: D03
+    acceptance_criteria:
+      - "Dadas las variables de cada modulo, cuando se ejecute terraform test, entonces se validan defaults, condiciones opcionales y outputs."
+      - "Dado un valor invalido, cuando se pase, entonces la validacion lo rechaza con mensaje accionable."
+    depends_on: [ST-044]
+    labels: ["iac", "pruebas"]
+
+  # ---------------- EP-06 CI/CD ----------------
+  - id: ST-050
+    jira: SPE-31
+    epic: EP-06
+    type: Story
+    sprint: S3
+    priority: P0
+    points: 8
+    summary: "Workflow de PR: fmt, validate, lint, scan, validacion de catalogo y plan"
+    as_a: "Revisor de cambios"
+    i_want: "que cada PR publique validaciones y el plan"
+    so_that: "pueda revisar el cambio esperado antes de aprobarlo"
+    src: "Plan 9.1, 12 D07; Base tecnica Terraform 10"
+    deliverable: D07
+    acceptance_criteria:
+      - "Dado un PR, cuando se abra, entonces ejecuta fmt -check, init -backend=false, validate, lint y security scan."
+      - "Dado un PR, cuando pasen las validaciones, entonces publica el resumen del plan como comentario."
+      - "Dado un catalogo invalido, cuando se abra el PR, entonces el workflow falla antes del plan."
+    depends_on: [ST-021, ST-042]
+    labels: ["cicd", "gate-d"]
+
+  - id: ST-051
+    jira: SPE-32
+    epic: EP-06
+    type: Story
+    sprint: S3
+    priority: P0
+    points: 5
+    summary: "Workflow de apply protegido por aprobacion de entorno"
+    as_a: "Responsable de Seguridad"
+    i_want: "que ningun apply ocurra sin aprobacion humana"
+    so_that: "se conserve separacion entre solicitud, aprobacion y ejecucion"
+    src: "Plan 9.1 pasos 6-7, 12 D07; Base tecnica Terraform 10"
+    deliverable: D07
+    acceptance_criteria:
+      - "Dado un merge a main, cuando se dispare el apply, entonces queda pendiente de aprobacion de entorno protegido."
+      - "Dado un aprobador que es el mismo autor, cuando se configure el entorno, entonces la politica lo impide o lo registra como excepcion."
+      - "Dado un plan obsoleto, cuando cambie el state, entonces no se reutiliza y se recalcula."
+    depends_on: [ST-050, ST-032]
+    labels: ["cicd", "seguridad"]
+
+  - id: ST-052
+    jira: SPE-33
+    epic: EP-06
+    type: Task
+    sprint: S3
+    priority: P1
+    points: 3
+    summary: "Fijar actions de terceros a SHA y restringir permisos del token"
+    src: "Plan 10 (baseline)"
+    deliverable: D06
+    acceptance_criteria:
+      - "Dada una action de terceros, cuando se use, entonces esta fijada a un SHA cuando sea viable."
+      - "Dado el workflow, cuando se ejecute, entonces los permissions del GITHUB_TOKEN son los minimos necesarios."
+    depends_on: [ST-050]
+    labels: ["cicd", "seguridad", "supply-chain"]
+
+  # ---------------- EP-07 Seguridad ----------------
+  - id: ST-060
+    jira: SPE-34
+    epic: EP-07
+    type: Story
+    sprint: S3
+    priority: P0
+    points: 5
+    summary: "Aplicar baseline minimo a los repositorios piloto"
+    as_a: "Responsable de Seguridad"
+    i_want: "controles comunes aplicados por codigo"
+    so_that: "el cumplimiento sea verificable y no dependa de configuracion manual"
+    src: "Plan 10, 12 D06"
+    deliverable: D06
+    acceptance_criteria:
+      - "Dado un repositorio piloto, cuando se audite, entonces cumple los nueve controles del baseline o documenta la excepcion."
+      - "Dado CODEOWNERS, cuando existan rutas sensibles, entonces estan cubiertas y la revision del owner es obligatoria."
+      - "Dado secret scanning y push protection, cuando esten licenciados, entonces estan habilitados."
+    depends_on: [ST-043]
+    labels: ["seguridad", "baseline"]
+
+  - id: ST-061
+    jira: SPE-35
+    epic: EP-07
+    type: Story
+    sprint: S4
+    priority: P0
+    points: 5
+    summary: "Verificar que usuarios sin permiso no acceden ni modifican"
+    as_a: "Auditor"
+    i_want: "evidencia de que el minimo privilegio funciona"
+    so_that: "la aceptacion no dependa de la configuracion declarada sino del permiso efectivo"
+    src: "Plan 12 pruebas obligatorias"
+    deliverable: D10
+    acceptance_criteria:
+      - "Dado un usuario sin binding, cuando intente leer un repositorio privado piloto, entonces no accede."
+      - "Dado un usuario con permiso Read, cuando intente hacer push, entonces es rechazado."
+      - "Dados dos equipos con permisos distintos, cuando se comparen, entonces el permiso efectivo difiere segun lo declarado."
+    depends_on: [ST-060, ST-042]
+    labels: ["seguridad", "pruebas", "gate-e"]
+
+  - id: ST-062
+    jira: SPE-36
+    epic: EP-07
+    type: Task
+    sprint: S4
+    priority: P1
+    points: 3
+    summary: "Definir proceso de excepciones con vencimiento"
+    src: "Plan 9.4"
+    deliverable: D09
+    acceptance_criteria:
+      - "Dada una excepcion, cuando se registre, entonces tiene justificacion, responsable, aprobador, vencimiento y control compensatorio."
+      - "Dada una excepcion vencida, cuando se revise, entonces aparece en el reporte periodico."
+    depends_on: [ST-060]
+    labels: ["seguridad", "gobierno"]
+
+  # ---------------- EP-08 Piloto ----------------
+  - id: ST-070
+    jira: SPE-37
+    epic: EP-08
+    type: Story
+    sprint: S4
+    priority: P0
+    points: 5
+    summary: "Ejecutar el alta end-to-end del producto piloto"
+    as_a: "Tech Lead de TI"
+    i_want: "crear equipo y repositorios desde el catalogo via PR"
+    so_that: "se valide el flujo completo de la seccion 9.1"
+    src: "Plan 9.1, 12 D10, 17"
+    deliverable: D10
+    acceptance_criteria:
+      - "Dada una solicitud de alta, cuando se procese, entonces recorre catalogo, PR, validacion, plan, aprobacion y apply."
+      - "Dado el resultado, cuando se verifique, entonces existen un producto, al menos dos equipos y tres repositorios operando con el patron."
+      - "Dado el tiempo transcurrido, cuando se mida, entonces se registra como linea base del KPI de aprovisionamiento."
+    depends_on: [ST-051, ST-060, ST-023]
+    labels: ["piloto", "gate-e"]
+
+  - id: ST-071
+    jira: SPE-38
+    epic: EP-08
+    type: Task
+    sprint: S4
+    priority: P0
+    points: 3
+    summary: "Probar idempotencia y simulacion de drift"
+    src: "Plan 12 pruebas obligatorias"
+    deliverable: D10
+    acceptance_criteria:
+      - "Dado un apply repetido sin cambios, cuando se ejecute, entonces no modifica recursos."
+      - "Dado un cambio manual en la UI, cuando corra el plan, entonces lo detecta como drift."
+      - "Dado el drift detectado, cuando se remedie, entonces se hace mediante PR y no manualmente."
+    depends_on: [ST-070]
+    labels: ["piloto", "pruebas"]
+
+  - id: ST-072
+    jira: SPE-39
+    epic: EP-08
+    type: Task
+    sprint: S4
+    priority: P0
+    points: 3
+    summary: "Probar deprecacion sin destruir recursos"
+    src: "Plan 9.3, 12 pruebas obligatorias"
+    deliverable: D10
+    acceptance_criteria:
+      - "Dada una baja de catalogo, cuando se aplique, entonces el recurso pasa a deprecated y no se elimina."
+      - "Dado un intento de destroy, cuando no haya aprobacion explicita, entonces el guardrail lo impide."
+      - "Dada la baja, cuando se complete, entonces constan backup, retencion y dependencias verificadas."
+    depends_on: [ST-070]
+    labels: ["piloto", "pruebas", "guardrails"]
+
+  # ---------------- EP-09 Operacion ----------------
+  - id: ST-080
+    jira: SPE-40
+    epic: EP-09
+    type: Story
+    sprint: S4
+    priority: P1
+    points: 5
+    summary: "Publicar runbooks de alta, cambio, baja, excepcion y recuperacion"
+    as_a: "Equipo de operacion"
+    i_want: "procedimientos escritos y ejecutables"
+    so_that: "la plataforma se opere sin depender de conocimiento tacito"
+    src: "Plan 9, 12 D09"
+    deliverable: D09
+    acceptance_criteria:
+      - "Dado cada proceso, cuando se documente, entonces incluye disparador, pasos, responsable y verificacion."
+      - "Dado un operador que no construyo la plataforma, cuando siga el runbook, entonces completa el alta sin asistencia."
+    depends_on: [ST-070]
+    labels: ["operacion", "gate-f"]
+
+  - id: ST-081
+    jira: SPE-41
+    epic: EP-09
+    type: Task
+    sprint: S4
+    priority: P1
+    points: 3
+    summary: "Reporte reproducible de drift y permisos"
+    src: "Plan 13 (Operacion), 16"
+    deliverable: D09
+    acceptance_criteria:
+      - "Dado el reporte, cuando se ejecute, entonces lista repositorios sin owner, bindings fuera de catalogo y drift detectado."
+      - "Dado cada hallazgo, cuando se publique, entonces tiene owner asignado."
+    depends_on: [ST-080]
+    labels: ["operacion", "kpi"]
+
+  - id: ST-082
+    jira: SPE-42
+    epic: EP-09
+    type: Task
+    sprint: S4
+    priority: P1
+    points: 2
+    summary: "Instrumentar KPIs con linea base real"
+    src: "Plan 16"
+    deliverable: D09
+    acceptance_criteria:
+      - "Dados los ocho indicadores de la seccion 16, cuando se midan, entonces cada uno tiene definicion, fuente y valor inicial observado."
+      - "Dada una meta sugerida, cuando no haya linea base, entonces se marca como provisional y no como compromiso."
+    depends_on: [ST-081]
+    labels: ["operacion", "kpi"]
+
+  # ---------------- EP-10 Escala ----------------
+  - id: ST-090
+    jira: SPE-43
+    epic: EP-10
+    type: Story
+    sprint: S4
+    priority: P2
+    points: 5
+    summary: "Plantillas de alta para nuevos departamentos y productos"
+    as_a: "Platform Engineer"
+    i_want: "dar de alta un departamento nuevo modificando solo datos"
+    so_that: "escalar no exija reescribir modulos"
+    src: "Plan 13 (Escala), 18"
+    deliverable: D02
+    acceptance_criteria:
+      - "Dado un departamento nuevo, cuando se registre en el catalogo, entonces se aprovisiona sin modificar codigo de modulos."
+      - "Dada la plantilla, cuando se use, entonces produce nombres conformes al estandar sin intervencion manual."
+    depends_on: [ST-082]
+    labels: ["escala"]
+
+notes:
+  - "Los puntos no se convierten a horas: no hay velocidad historica (Base funcional 8.1)."
+  - "Las prioridades son provisionales hasta la aprobacion del Sponsor (Base funcional 9)."
+  - "S1 concentra decisiones de negocio: su avance depende de disponibilidad de TI, IAM y Seguridad, no de capacidad de ingenieria."
+  - "No se asignan personas ni fechas comprometidas (Base funcional 3)."
