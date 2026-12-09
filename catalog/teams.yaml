@@ -11,7 +11,7 @@ teams:
     status: active
 
   - id: ecommerce-dev
-    name: E-commerce Development
+    name: Ecommerce Dev
     slug: ecommerce-dev
     department_id: ti
     description: "Desarrollo del producto E-commerce."
@@ -20,7 +20,7 @@ teams:
     status: active
 
   - id: qa-automation
-    name: QA and Automation
+    name: QA Automation
     slug: qa-automation
     department_id: ti
     description: "Pruebas y automatizacion transversal."

@@ -63,6 +63,9 @@ CASES = [
     ("equipo huerfano de departamento", "teams.yaml",
      lambda t: t.replace("department_id: ti", "department_id: marketing", 1),
      "no existe en departments.yaml"),
+    ("slug de equipo distinto del que deriva GitHub", "teams.yaml",
+     lambda t: t.replace("name: QA Automation", "name: QA and Automation", 1),
+     "no coincide con el que GitHub deriva del nombre"),
 ]
 
 

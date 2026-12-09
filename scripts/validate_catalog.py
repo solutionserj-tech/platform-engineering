@@ -88,6 +88,11 @@ def check_slug(value: str, where: str, field: str) -> None:
         err(where, f"'{field}' = '{value}' no cumple la sintaxis minusculas-ascii-con-guion")
 
 
+def github_team_slug(name: str) -> str:
+    """Slug que GitHub deriva del nombre de un equipo (no se puede fijar a mano)."""
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
 def scan_sensitive(item: dict, where: str) -> None:
     for key, value in item.items():
         if not isinstance(value, str):
@@ -142,6 +147,9 @@ def main() -> int:
         require(t, ["id", "name", "slug", "department_id"], where)
         check_slug(t.get("id", ""), where, "id")
         check_slug(t.get("slug", ""), where, "slug")
+        derived = github_team_slug(str(t.get("name", "")))
+        if t.get("name") and t.get("slug") and derived != t.get("slug"):
+            err(where, f"el slug '{t.get('slug')}' no coincide con el que GitHub deriva del nombre: '{derived}'")
         check_enum(t, "status", LIFECYCLE, where, required=False)
         scan_sensitive(t, where)
         if t.get("department_id") not in dept_ids:

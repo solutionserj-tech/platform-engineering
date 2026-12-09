@@ -25,7 +25,7 @@ module "team_platform" {
 | Nombre | Tipo | Default | Descripcion |
 |---|---|---|---|
 | `name` | string | — | Nombre visible del equipo. |
-| `slug` | string | — | Slug validado contra el estandar de nomenclatura. |
+| `slug` | string | — | Slug esperado. GitHub lo deriva del nombre, asi que debe coincidir con `name` en minusculas y con guiones; el modulo lo comprueba antes y despues de crear el equipo. |
 | `description` | string | `""` | Proposito del equipo. |
 | `privacy` | string | `closed` | `secret` o `closed`. |
 | `parent_team_id` | string | `null` | Equipo padre. |
