@@ -44,8 +44,10 @@ module "team_repository_access" {
 }
 
 module "ruleset" {
-  source   = "../../modules/ruleset"
-  for_each = local.repositories
+  source = "../../modules/ruleset"
+  # En plan Free los rulesets solo existen en repos publicos: con
+  # rulesets_enabled = false no se gestionan (ver docs/setup-plan-free.md).
+  for_each = var.rulesets_enabled ? local.repositories : {}
 
   name       = format("%s-default-branch-protection", each.value.physical_name)
   repository = module.repository[each.key].name
