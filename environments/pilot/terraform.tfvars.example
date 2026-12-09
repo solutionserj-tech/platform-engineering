@@ -16,3 +16,10 @@ required_status_checks = []
 
 # Dejar en false si SCIM gobierna la pertenencia a equipos.
 manage_team_membership = false
+
+# Credenciales de la GitHub App: NUNCA aqui. En CI llegan como
+# TF_VAR_github_app_id, TF_VAR_github_app_installation_id y TF_VAR_github_app_pem.
+# Sin ellas (bootstrap local) el provider usa GITHUB_TOKEN.
+
+# Plan Free + repos privados: false (los rulesets darian 403).
+rulesets_enabled = true
