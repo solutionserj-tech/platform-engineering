@@ -51,3 +51,32 @@ variable "manage_team_membership" {
   type        = bool
   default     = false
 }
+
+variable "github_app_id" {
+  description = "App ID de la GitHub App de automatizacion. null = usar GITHUB_TOKEN (solo bootstrap local)."
+  type        = string
+  default     = null
+}
+
+variable "github_app_installation_id" {
+  description = "Installation ID de la GitHub App en la organizacion."
+  type        = string
+  default     = null
+}
+
+variable "github_app_pem" {
+  description = "Contenido de la clave privada .pem de la GitHub App."
+  type        = string
+  default     = null
+  sensitive   = true
+}
+
+variable "rulesets_enabled" {
+  description = <<-EOT
+    Gestionar rulesets de rama por defecto. En plan Free los rulesets solo
+    estan disponibles en repos publicos: dejar en false si los repos del
+    catalogo son privados, o el apply fallara con 403.
+  EOT
+  type        = bool
+  default     = true
+}

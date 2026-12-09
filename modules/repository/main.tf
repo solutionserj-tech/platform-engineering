@@ -10,6 +10,9 @@
 # distintos, viven en el modulo 'ruleset'. Ver docs/decisions/ADR-0002.
 
 resource "github_repository" "this" {
+  # Supresiones de Checkov justificadas (analisis estatico, no ve el stack):
+  # checkov:skip=CKV_GIT_1:La visibilidad se declara por repositorio en catalog/repositories.yaml (por defecto private en environments/pilot/main.tf); el modulo no puede fijarla.
+  # checkov:skip=CKV2_GIT_1:La proteccion de rama vive en el modulo ruleset (ADR-0002), que Checkov no relaciona; en plan Free se desactiva para repos privados (docs/setup-plan-free.md).
   name        = var.name
   description = var.description
   visibility  = var.visibility

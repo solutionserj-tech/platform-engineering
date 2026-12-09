@@ -107,6 +107,10 @@ App, backend de state, secretos y entornos protegidos), los runbooks de alta,
 cambio, baja y excepción, qué revisar de forma periódica, diagnóstico de los
 fallos conocidos y qué queda por implementar.
 
+Si la organización está en **plan Free**, sigue
+[docs/setup-plan-free.md](docs/setup-plan-free.md): pasos exactos de puesta en
+marcha y qué limita ese plan.
+
 ## Documentos de referencia
 
 | Documento | Uso aquí |
