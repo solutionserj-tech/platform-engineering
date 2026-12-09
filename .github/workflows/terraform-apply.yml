@@ -67,10 +67,11 @@ jobs:
       # (base tecnica Terraform seccion 10).
       - name: terraform plan posterior a la aprobacion
         env:
-          GITHUB_APP_ID: ${{ secrets.TF_GITHUB_APP_ID }}
-          GITHUB_APP_INSTALLATION_ID: ${{ secrets.TF_GITHUB_APP_INSTALLATION_ID }}
-          GITHUB_APP_PEM_FILE: ${{ secrets.TF_GITHUB_APP_PEM }}
+          TF_VAR_github_app_id: ${{ secrets.TF_GITHUB_APP_ID }}
+          TF_VAR_github_app_installation_id: ${{ secrets.TF_GITHUB_APP_INSTALLATION_ID }}
+          TF_VAR_github_app_pem: ${{ secrets.TF_GITHUB_APP_PEM }}
           TF_VAR_github_organization: ${{ vars.PILOT_GITHUB_ORG }}
+          TF_VAR_rulesets_enabled: ${{ vars.RULESETS_ENABLED || 'true' }}
         run: |
           terraform -chdir=environments/pilot plan \
             -no-color -lock-timeout=5m -out=tfplan.binary
@@ -88,10 +89,11 @@ jobs:
 
       - name: terraform apply
         env:
-          GITHUB_APP_ID: ${{ secrets.TF_GITHUB_APP_ID }}
-          GITHUB_APP_INSTALLATION_ID: ${{ secrets.TF_GITHUB_APP_INSTALLATION_ID }}
-          GITHUB_APP_PEM_FILE: ${{ secrets.TF_GITHUB_APP_PEM }}
+          TF_VAR_github_app_id: ${{ secrets.TF_GITHUB_APP_ID }}
+          TF_VAR_github_app_installation_id: ${{ secrets.TF_GITHUB_APP_INSTALLATION_ID }}
+          TF_VAR_github_app_pem: ${{ secrets.TF_GITHUB_APP_PEM }}
           TF_VAR_github_organization: ${{ vars.PILOT_GITHUB_ORG }}
+          TF_VAR_rulesets_enabled: ${{ vars.RULESETS_ENABLED || 'true' }}
         run: terraform -chdir=environments/pilot apply -no-color -lock-timeout=5m tfplan.binary
 
       - name: Publicar outputs no sensibles
